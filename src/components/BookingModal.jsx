@@ -1,75 +1,77 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom'; 
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import '../styles/modal.css';
 
-function BookingModal({ teacher, onClose }) {
+export default function BookingModal({ teacher, onClose }) {
     const [name, setName] = useState('');
-    const [phone, setPhone] = useState('');
+    const [contact, setContact] = useState('');
     const [isSuccess, setIsSuccess] = useState(false);
+    const nameInput = useRef(null);
 
-    
     useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') onClose(); //если открыта модалка с записью, то при нажатии esc событие не должно долететь до модалки
-        };
-        document.addEventListener('keydown', handleKeyDown);
+        const previousOverflow = document.body.style.overflow;
+        const previousFocus = document.activeElement;
         document.body.style.overflow = 'hidden';
+        nameInput.current?.focus();
 
+        function handleKeyDown(event) {
+            if (event.key === 'Escape') onClose();
+        }
+
+        document.addEventListener('keydown', handleKeyDown);
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = 'auto';
+            document.body.style.overflow = previousOverflow;
+            if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+                previousFocus.focus();
+            }
         };
     }, [onClose]);
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (name && phone) {
-            setIsSuccess(true);
-        }
-    };
+    function handleSubmit(event) {
+        event.preventDefault();
+        if (name.trim() && contact.trim()) setIsSuccess(true);
+    }
 
-   
-    const handleOverlayClick = (e) => {
-        if (e.target === e.currentTarget) {
-            onClose();
-        }
-    };
-
-    
     return createPortal(
-        <div className="modal-overlay" onClick={handleOverlayClick}>
-            <div className="modal-content">
-                <button className="modal-close" onClick={onClose}>✕</button>
+        <div
+            className="modal-overlay"
+            onClick={(event) => {
+                if (event.target === event.currentTarget) onClose();
+            }}
+        >
+            <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+                <button type="button" className="modal-close" aria-label="Закрыть" onClick={onClose}>✕</button>
 
                 {isSuccess ? (
-                    <div className="modal-success">
-                        <h2>Заявка отправлена! 🎉</h2>
-                        <p>Мы свяжемся с вами в ближайшее время для подтверждения записи к лектору <strong>{teacher.name}</strong>.</p>
-                        <button className="btn-primary" onClick={onClose}>Отлично</button>
+                    <div className="modal-success" role="status">
+                        <h2 id="booking-title">Заявка отправлена! 🎉</h2>
+                        <p>Мы свяжемся с вами для подтверждения записи к лектору <strong>{teacher.name}</strong>.</p>
+                        <button type="button" className="btn-primary" onClick={onClose}>Отлично</button>
                     </div>
                 ) : (
                     <>
-                        <h2 className="modal-title">Запись на занятие</h2>
-                        <p className="modal-subtitle">Вы записываетесь к лектору: <br /><strong>{teacher.name}</strong></p>
-
-                        <form onSubmit={handleSubmit} className="booking-form">
+                        <h2 id="booking-title" className="modal-title">Запись на занятие</h2>
+                        <p className="modal-subtitle">Вы записываетесь к лектору <strong>{teacher.name}</strong>.</p>
+                        <form className="booking-form" onSubmit={handleSubmit}>
                             <div className="form-group">
-                                <label>Ваше имя</label>
+                                <label htmlFor="booking-name">Ваше имя</label>
                                 <input
-                                    type="text"
+                                    ref={nameInput}
+                                    id="booking-name"
                                     placeholder="Иван Иванов"
                                     value={name}
-                                    onChange={(e) => setName(e.target.value)}
+                                    onChange={(event) => setName(event.target.value)}
                                     required
                                 />
                             </div>
                             <div className="form-group">
-                                <label>Телефон или Email</label>
+                                <label htmlFor="booking-contact">Телефон или Email</label>
                                 <input
-                                    type="text"
+                                    id="booking-contact"
                                     placeholder="+7 (999) 123-45-67"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
+                                    value={contact}
+                                    onChange={(event) => setContact(event.target.value)}
                                     required
                                 />
                             </div>
@@ -79,8 +81,6 @@ function BookingModal({ teacher, onClose }) {
                 )}
             </div>
         </div>,
-        document.getElementById('modal-root') 
+        document.getElementById('modal-root') ?? document.body,
     );
 }
-
-export default BookingModal;

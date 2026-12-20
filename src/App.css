@@ -16,22 +16,86 @@ body {
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding: 0 20px 40px;
-    padding-top: 10px;
+    padding: 10px 20px 40px;
 }
 
-.app-main {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* вертикальный стек блоков главной */
+.app-main,
 .page-stack {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0; /* отступы уже в самих блоках (margin: 24px auto 0) */
-    width: 100%;
     align-items: center;
+}
+
+.app .site-header,
+.app .hero-section,
+.app .about-section,
+.app .partners-section,
+.app .lecturers-section,
+.app .lecturer-page,
+.app > footer {
+    max-width: 100%;
+}
+
+.app .nav-link,
+.app .hero-cta-button,
+.app .lecturer-card {
+    text-decoration: none;
+}
+
+.app .lecturer-card,
+.app .lecturer-page {
+    text-align: left;
+}
+
+.app .lecturers-label {
+    letter-spacing: normal;
+}
+
+.not-found {
+    width: 100%;
+    margin: 24px auto 0;
+    padding: 32px 20px;
+    background: #fff;
+    border-radius: 15px;
+}
+
+.not-found h1 {
+    margin: 0 0 16px;
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
+    color: #1a1a2e;
+}
+
+.not-found a {
+    color: #2563eb;
+}
+
+@media (max-width: 760px) {
+    .app .about-section,
+    .app .partners-section,
+    .app .lecturers-section,
+    .app .lecturer-page {
+        padding: 24px 16px;
+    }
+
+    .app .lecturers-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app .lecturer-profile {
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .app .profile-sidebar {
+        flex-basis: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal-overlay .modal-content {
+        width: calc(100% - 24px);
+        padding: 32px 20px 20px;
+    }
 }

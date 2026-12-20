@@ -1,27 +1,31 @@
-import React from 'react';
+import { Link } from 'react-router-dom';
 
-function LecturerCard({ teacher, onClick }) {
+export default function LecturerCard({ teacher, filter }) {
+    if (import.meta.env.DEV) {
+        console.log('Рендер карточки: ' + teacher.name);
+    }
+
+    const pathname = '/lecturers/' + encodeURIComponent(teacher.id);
+    const search = filter === 'all' ? '' : '?gender=' + filter;
+
     return (
-         <div className="lecturer-card" onClick={onClick}>
-            <img
-                className="lecturer-photo"
-                src={teacher.photo}
-                alt={teacher.name}
-                onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.parentNode.querySelector('.photo-placeholder')?.style?.setProperty('display', 'flex');
-                }}
-            />
+        <Link className="lecturer-card" to={{ pathname, search }} state={{ fromList: true }}>
+            {teacher.photo && (
+                <img
+                    className="lecturer-photo"
+                    src={teacher.photo}
+                    alt=""
+                    onError={(event) => { event.currentTarget.hidden = true; }}
+                />
+            )}
             <div className="lecturer-info">
                 <div className="lecturer-name">{teacher.name}</div>
                 <div className="lecturer-degree">{teacher.degree}</div>
                 <div className="lecturer-exp">Стаж: {teacher.experience} лет</div>
                 <div className="lecturer-courses">
-                    {teacher.courses.map((c) => c.title).join(' · ')}
+                    {teacher.courses?.map((course) => course.title).join(' · ')}
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }
-
-export default LecturerCard;
